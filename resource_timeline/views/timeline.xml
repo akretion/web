@@ -1,0 +1,115 @@
+<odoo>
+    <record id="view_timeline" model="ir.ui.view">
+        <field name="model">resource.timeline</field>
+        <field name="arch" type="xml">
+            <timeline
+                js_class="resource_timeline"
+                date_start="date_start"
+                date_stop="date_stop"
+                default_group_by="resource_id"
+                mode="week"
+                create="0"
+                delete="0"
+                event_open_popup="true"
+                dependency_arrow="dep_ids"
+                colors="#aed6f1: kind == 'wo'; #f9e79f: kind == 'task'"
+            >
+                <field name="kind" />
+                <field name="hours" />
+                <templates>
+                    <t t-name="timeline-item">
+                        <div>
+                            <span t-out="record.display_name" />
+                            <small t-if="record.hours" class="ms-1 text-muted">
+                                (<t t-out="formatters.get('float_time')(record.hours)" />)
+                            </small>
+                        </div>
+                    </t>
+                </templates>
+            </timeline>
+        </field>
+    </record>
+
+    <!-- quick edit, opened in a dialog by a double-click on a bar -->
+    <record id="view_form" model="ir.ui.view">
+        <field name="model">resource.timeline</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h2><field name="name" readonly="1" /></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="kind" readonly="1" />
+                            <field name="resource_id" />
+                            <field name="hours" widget="float_time" />
+                        </group>
+                        <group>
+                            <field name="date_start" />
+                            <field name="date_stop" />
+                        </group>
+                    </group>
+                    <div class="text-muted" invisible="kind != 'wo'">
+                        Work order: the end date is recomputed from the planned hours.
+                    </div>
+                    <button name="action_open" type="object" string="Open record" class="btn-link ps-0" />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_list" model="ir.ui.view">
+        <field name="model">resource.timeline</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" editable="top">
+                <field name="kind" readonly="1" />
+                <field name="name" readonly="1" />
+                <field name="resource_id" />
+                <field name="date_start" />
+                <field name="date_stop" />
+                <field name="hours" widget="float_time" />
+                <field name="project_id" optional="show" readonly="1" />
+                <field name="production_id" optional="show" readonly="1" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_search" model="ir.ui.view">
+        <field name="model">resource.timeline</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="resource_id" />
+                <field name="project_id" />
+                <field name="production_id" />
+                <filter name="wo" string="Work orders" domain="[('kind', '=', 'wo')]" />
+                <filter name="task" string="Tasks" domain="[('kind', '=', 'task')]" />
+                <group>
+                    <filter name="by_resource" string="Resource" context="{'group_by': 'resource_id'}" />
+                    <filter name="by_project" string="Project" context="{'group_by': 'project_id'}" />
+                    <filter name="by_production" string="Manufacturing order" context="{'group_by': 'production_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_timeline" model="ir.actions.act_window">
+        <field name="name">Resource planning</field>
+        <field name="res_model">resource.timeline</field>
+        <field name="view_mode">timeline,list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_mrp_timeline"
+        parent="mrp.mrp_planning_menu_root"
+        action="action_timeline"
+        sequence="1"
+    />
+    <menuitem
+        id="menu_project_timeline"
+        parent="project.menu_main_pm"
+        action="action_timeline"
+        sequence="20"
+    />
+</odoo>
